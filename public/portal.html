@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CTED Attendance Portal</title>
+  <link rel="stylesheet" href="/assets/styles.css" />
+  <link rel="icon" type="image/png" href="/assets/cte-seal.png" />
+  <script src="/assets/page-loading.js"></script>
+</head>
+<body class="theme-portal">
+  <div class="page-loader" role="status">
+    <img class="page-loader-mark" src="/assets/cte-seal.png" width="62" height="62" alt="" />
+    <span>Loading attendance portal</span>
+    <span class="page-loader-track" aria-hidden="true"></span>
+  </div>
+  <div class="container">
+    <header class="topbar">
+      <div class="brand">
+        <img class="brand-logo" src="/assets/cte-seal.png" width="44" height="44" alt="College of Teacher Education seal" />
+        <div>
+          <h1>Attendance portal</h1>
+          <p>College of Teacher Education</p>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <span id="userPill" class="pill" style="display:none;"></span>
+        <button id="logoutBtn" class="btn btn-danger btn-sm" type="button" style="display:none;">Log out</button>
+        <a class="btn" href="/">&larr; Live RFID kiosk</a>
+      </div>
+    </header>
+
+    <!-- Auth view (portal.js shows/hides this wrapper) -->
+    <section id="authSection">
+      <div class="auth-split">
+
+        <div class="auth-hero">
+          <h2>Manage classroom attendance</h2>
+          <div class="role-feature-list">
+            <div class="role-feature">
+              <strong>Students</strong>
+              <span>See your attendance rate, history and notifications.</span>
+            </div>
+            <div class="role-feature">
+              <strong>Faculty</strong>
+              <span>Open class rosters and mark attendance manually.</span>
+            </div>
+            <div class="role-feature">
+              <strong>Admins</strong>
+              <span>Assign RFID cards, approve accounts and manage schedules.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card auth-card">
+          <div class="tabs">
+            <button id="showLoginTab" class="tab-btn active" type="button">Sign in</button>
+            <button id="showRegisterTab" class="tab-btn" type="button">Create account</button>
+          </div>
+
+          <div id="authAlert" style="display:none;" role="alert"></div>
+
+          <form id="loginForm">
+            <div class="mb-16">
+              <label class="field-label" for="loginId">ID number</label>
+              <input id="loginId" class="input" type="text" placeholder="e.g. ADMIN-001 or 2026-0001" autocomplete="username" required />
+            </div>
+            <div class="mb-16">
+              <label class="field-label" for="loginPass">Password</label>
+              <div class="input-wrap">
+                <input id="loginPass" class="input" type="password" placeholder="Enter your password" autocomplete="current-password" required />
+                <button type="button" class="input-action" data-toggle-pw="loginPass" aria-label="Show password" aria-pressed="false">
+                  <svg class="eye-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>
+                  <svg class="eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.9 10.9 0 0 1 12 19C5 19 1 12 1 12a18.5 18.5 0 0 1 5.06-5.94M9.9 4.24A10.9 10.9 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19M14.12 14.12A3 3 0 1 1 9.88 9.88"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+                </button>
+              </div>
+            </div>
+            <button class="btn btn-primary" style="width:100%;" type="submit">Sign in</button>
+          </form>
+
+          <form id="registerForm" style="display:none;">
+            <div class="form-grid">
+              <div>
+                <label class="field-label" for="regRole">Account type</label>
+                <select id="regRole" class="select">
+                  <option value="student">Student</option>
+                  <option value="faculty">Instructor / Faculty</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label" for="regId">Student / employee ID *</label>
+                <input id="regId" class="input" type="text" placeholder="e.g. 2026-0012" required />
+              </div>
+              <div>
+                <label class="field-label" for="regFirst">First name *</label>
+                <input id="regFirst" class="input" type="text" required />
+              </div>
+              <div>
+                <label class="field-label" for="regLast">Last name *</label>
+                <input id="regLast" class="input" type="text" required />
+              </div>
+              <div>
+                <label class="field-label" for="regEmail">Email (optional)</label>
+                <input id="regEmail" class="input" type="email" placeholder="name@school.edu" autocomplete="email" />
+              </div>
+              <div>
+                <label class="field-label" for="regPass">Password (8+ characters) *</label>
+                <div class="input-wrap">
+                  <input id="regPass" class="input" type="password" minlength="8" autocomplete="new-password" required />
+                  <button type="button" class="input-action" data-toggle-pw="regPass" aria-label="Show password" aria-pressed="false">
+                    <svg class="eye-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>
+                    <svg class="eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.9 10.9 0 0 1 12 19C5 19 1 12 1 12a18.5 18.5 0 0 1 5.06-5.94M9.9 4.24A10.9 10.9 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19M14.12 14.12A3 3 0 1 1 9.88 9.88"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+                  </button>
+                </div>
+              </div>
+              <div>
+                <label class="field-label" for="regGender">Gender</label>
+                <select id="regGender" class="select">
+                  <option value="">Select…</option>
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label" for="regContact">Contact number</label>
+                <input id="regContact" class="input" type="text" placeholder="09xxxxxxxxx" />
+              </div>
+            </div>
+            <div id="facultyFields" class="form-grid mt-12" style="display:none;">
+              <div>
+                <label class="field-label" for="regDept">Department</label>
+                <input id="regDept" class="input" type="text" value="College of Teacher Education" />
+              </div>
+              <div>
+                <label class="field-label" for="regSpec">Specialization</label>
+                <input id="regSpec" class="input" type="text" placeholder="e.g. Mathematics" />
+              </div>
+            </div>
+            <button class="btn btn-primary mt-16" style="width:100%;" type="submit">Create account</button>
+            <p class="small muted mt-12" style="margin-bottom:0;">
+              New accounts stay <strong>pending</strong> until an admin assigns your RFID card.
+            </p>
+          </form>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Role dashboard view -->
+    <main id="dashboardSection" style="display:none;"></main>
+  </div>
+
+  <!-- Reusable modal -->
+  <div id="portalModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="card-header">
+        <h3 id="modalTitle" class="card-title">Details</h3>
+        <button id="modalCloseBtn" class="btn btn-sm" type="button">Close</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <script type="module" src="/assets/portal.js"></script>
+</body>
+</html>

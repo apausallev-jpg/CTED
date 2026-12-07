@@ -1,0 +1,4 @@
+.env
+.local-postgres/
+.local-postgres.log
+node_modules/

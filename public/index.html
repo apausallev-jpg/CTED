@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CTED RFID Live Attendance Kiosk</title>
+  <link rel="stylesheet" href="/assets/styles.css" />
+  <link rel="icon" type="image/png" href="/assets/cte-seal.png" />
+  <script src="/assets/page-loading.js"></script>
+</head>
+<body class="theme-kiosk">
+  <div class="page-loader" role="status">
+    <img class="page-loader-mark" src="/assets/cte-seal.png" width="62" height="62" alt="" />
+    <span>Loading attendance kiosk</span>
+    <span class="page-loader-track" aria-hidden="true"></span>
+  </div>
+  <div class="kiosk-shell">
+    <header class="topbar">
+      <div class="brand">
+        <img class="brand-logo" src="/assets/cte-seal.png" width="44" height="44" alt="College of Teacher Education seal" />
+        <div>
+          <h1>Attendance kiosk</h1>
+          <p>College of Teacher Education</p>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <span id="sseStatus" class="pill pill-off">
+          <span class="dot"></span>
+          <span id="sseLabel">Connecting…</span>
+        </span>
+        <span id="manilaClock" class="pill kiosk-clock">--:--:--</span>
+        <label class="pill kiosk-toggle">
+          <input id="soundToggle" type="checkbox" checked />
+          Sound
+        </label>
+        <a class="btn btn-primary" href="/portal">Login Portal &rarr;</a>
+      </div>
+    </header>
+
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Total Taps Today</div>
+        <div id="kpiTotal" class="kpi-value">0</div>
+        <div class="kpi-sub" id="kpiDay">Asia/Manila</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Present Today</div>
+        <div id="kpiPresent" class="kpi-value t-ok">0</div>
+        <div class="kpi-sub">On-time check-ins</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Late Today</div>
+        <div id="kpiLate" class="kpi-value t-late">0</div>
+        <div class="kpi-sub">Past grace period</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Open Class Sessions</div>
+        <div id="kpiOpen" class="kpi-value">0</div>
+        <div class="kpi-sub">Active right now</div>
+      </div>
+    </section>
+
+    <main class="kiosk-grid">
+      <!-- Left: RFID Tap Terminal -->
+      <section class="card kiosk-terminal">
+        <div class="card-header">
+          <div class="scan-heading">
+            <span class="scan-icon" aria-hidden="true"></span>
+            <div>
+            <h2 class="card-title">Scan attendance</h2>
+            <div class="small muted">Select a room reader, then scan a card or type a Card UID and press Enter.</div>
+            </div>
+          </div>
+          <label class="small muted kiosk-toggle">
+            <input id="autoFocusToggle" type="checkbox" checked />
+            Keep input focused
+          </label>
+        </div>
+
+        <div class="field-label">Room reader</div>
+        <div id="readerGrid" class="reader-grid"></div>
+
+        <form id="tapForm" autocomplete="off">
+          <label class="field-label" for="cardUidInput">RFID Card UID</label>
+          <div class="tap-input-row">
+            <input
+              id="cardUidInput"
+              class="input"
+              type="text"
+              placeholder="Scan or enter a card UID"
+              spellcheck="false"
+              autocapitalize="off"
+              required
+              autofocus
+            />
+            <button id="tapSubmitBtn" class="btn btn-primary" type="submit">Record Tap</button>
+          </div>
+        </form>
+
+        <div id="tapResult" class="tap-result" aria-live="polite">
+          <div class="small muted">Waiting for next RFID card tap…</div>
+        </div>
+
+      </section>
+
+      <section class="card kiosk-schedule">
+          <div class="card-header">
+            <h2 class="card-title">Today's classes</h2>
+            <span id="todayDayBadge" class="pill">—</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Status</th>
+                  <th>Subject</th>
+                  <th>Section</th>
+                  <th>Reader</th>
+                  <th>Time</th>
+                  <th>Taps</th>
+                </tr>
+              </thead>
+              <tbody id="todaySchedulesBody">
+                <tr><td colspan="6" class="muted">Loading schedules…</td></tr>
+              </tbody>
+            </table>
+          </div>
+      </section>
+
+      <!-- Right: Real-Time Live Feed -->
+      <section class="card kiosk-feed">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Recent check-ins</h2>
+          </div>
+          <button id="refreshFeedBtn" class="btn btn-sm" type="button">Refresh</button>
+        </div>
+
+        <div id="liveBanner" class="alert alert-ok" style="display:none;"></div>
+
+        <div id="tapFeed" class="tap-feed">
+          <div class="muted small">Loading live feed…</div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="/assets/kiosk.js"></script>
+</body>
+</html>

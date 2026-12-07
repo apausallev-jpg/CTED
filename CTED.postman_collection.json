@@ -1,0 +1,299 @@
+{
+  "info": {
+    "name": "CTED Advanced Database Demonstration",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Set local variables, sign in, and use Postman?s cookie jar. Use designated demonstration records for modifying requests."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8000"
+    },
+    {
+      "key": "adminId",
+      "value": "ADMIN-001"
+    },
+    {
+      "key": "adminPassword",
+      "value": ""
+    },
+    {
+      "key": "studentId",
+      "value": ""
+    },
+    {
+      "key": "cardUid",
+      "value": ""
+    },
+    {
+      "key": "readerCode",
+      "value": "CTE-LAPTOP"
+    },
+    {
+      "key": "scheduleId",
+      "value": ""
+    },
+    {
+      "key": "sessionId",
+      "value": ""
+    },
+    {
+      "key": "sectionId",
+      "value": ""
+    },
+    {
+      "key": "subjectId",
+      "value": ""
+    },
+    {
+      "key": "facultyId",
+      "value": ""
+    },
+    {
+      "key": "readerId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Kiosk",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/kiosk"
+      }
+    },
+    {
+      "name": "Sign in as admin",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"student_id\": \"{{adminId}}\",\n  \"password\": \"{{adminPassword}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Attendance rate",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/me/attendance-summary"
+      }
+    },
+    {
+      "name": "Assign student card",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/cards/assignments",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"user_id\": \"{{studentId}}\",\n  \"card_uid\": \"{{cardUid}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Record attendance tap",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/attendance/taps",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reader_code\": \"{{readerCode}}\",\n  \"card_uid\": \"{{cardUid}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Rejected unknown card",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/attendance/taps",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reader_code\": \"{{readerCode}}\",\n  \"card_uid\": \"CTED-UNKNOWN-CARD\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "List schedules",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/schedules"
+      }
+    },
+    {
+      "name": "Create schedule",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/schedules",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"subject_id\": \"{{subjectId}}\",\n  \"section_id\": \"{{sectionId}}\",\n  \"faculty_id\": \"{{facultyId}}\",\n  \"reader_id\": \"{{readerId}}\",\n  \"day_of_week\": \"Monday\",\n  \"start_time\": \"08:00\",\n  \"end_time\": \"09:00\",\n  \"late_minutes\": 15\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Update schedule",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/schedules/{{scheduleId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"late_minutes\": 20\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Deactivate schedule",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/api/schedules/{{scheduleId}}"
+      }
+    },
+    {
+      "name": "Close session",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/sessions/close",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"session_id\": \"{{sessionId}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Remove student from session",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/sessions/removals",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"session_id\": \"{{sessionId}}\",\n  \"user_id\": \"{{studentId}}\",\n  \"reason\": \"Demonstration removal\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Attendance report",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/reports/attendance"
+      }
+    },
+    {
+      "name": "Session report",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/reports/sessions"
+      }
+    },
+    {
+      "name": "Audit report",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/audit-logs"
+      }
+    },
+    {
+      "name": "Section roster",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/sections/{{sectionId}}/roster"
+      }
+    }
+  ]
+}

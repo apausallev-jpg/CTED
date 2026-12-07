@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RFID reader test</title>
+<h1>RFID reader test</h1>
+<p>Connect the USB reader, choose it below, then tap a card. Reports are displayed on this page.</p>
+<button id="connect">Choose RFID reader</button>
+<button id="read" disabled>Read card UID</button>
+<button id="settings" disabled>Check reader settings</button>
+<p id="status" role="status"></p>
+<pre id="reports"></pre>
+<script>
+  const button = document.querySelector('#connect');
+  const readButton = document.querySelector('#read');
+  const settingsButton = document.querySelector('#settings');
+  const status = document.querySelector('#status');
+  const reports = document.querySelector('#reports');
+  let reader;
+
+  function featurePayload(report, reportId, marker) {
+    const bytes = new Uint8Array(report.buffer, report.byteOffset, report.byteLength);
+    // Some devices return a short report with the report ID still prefixed.
+    return bytes[0] === reportId && bytes[7] !== marker && bytes[8] === marker
+      ? bytes.subarray(1)
+      : bytes;
+  }
+
+  if (!navigator.hid) {
+    status.textContent = 'Open this page in Chrome or Edge on localhost.';
+    button.disabled = true;
+  }
+
+  button.addEventListener('click', async () => {
+    button.disabled = true;
+    try {
+      const [device] = await navigator.hid.requestDevice({
+        filters: [{ vendorId: 0xffff, productId: 0x0035, usagePage: 0xffa0, usage: 1 }]
+      });
+      if (!device) {
+        status.textContent = 'No reader selected. Check whether a device appears in the chooser.';
+        return;
+      }
+      await device.open();
+      reader = device;
+      readButton.disabled = false;
+      settingsButton.disabled = false;
+      status.textContent = `Connected to ${device.productName || 'RFID reader'}. Hold the card against the reader and click Read card UID.`;
+      device.addEventListener('inputreport', ({reportId, data}) => {
+        const bytes = new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
+        const hex = Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join(' ');
+        reports.textContent = `Report ${reportId}: ${hex}\n` + reports.textContent.slice(0, 4000);
+      });
+    } catch (error) {
+      status.textContent = `Could not open reader: ${error.message}`;
+    } finally {
+      button.disabled = Boolean(reader);
+    }
+  });
+
+  readButton.addEventListener('click', async () => {
+    const device = reader;
+    if (!device) return;
+    readButton.disabled = true;
+    settingsButton.disabled = true;
+    status.textContent = 'Reading card…';
+    try {
+      // WebHID handles the report ID separately from the 255 payload bytes.
+      // Command 0x25 requests the serial number of the card in the field.
+      const request = new Uint8Array(255);
+      request.set([0x08, 0x00, 0xaa, 0x00, 0x02, 0x25, 0x27, 0xbb], 5);
+      await device.sendFeatureReport(1, request);
+      const report = await device.receiveFeatureReport(3);
+      if (device !== reader) return;
+      const frame = featurePayload(report, 3, 0x02);
+      const length = frame[9];
+      const checksumIndex = 9 + length;
+      const checksum = frame.subarray(8, checksumIndex).reduce((sum, byte) => sum ^ byte, 0);
+      if (frame[7] !== 0x02 || length < 2 ||
+          frame[checksumIndex] !== checksum || frame[checksumIndex + 1] !== 0x03) {
+        status.textContent = 'The reader did not return a recognized UID response.';
+      } else if (frame[10] === 1) {
+        status.textContent = 'No card detected. Keep the card flat against the reader and retry.';
+      } else if (frame[10] === 0 && length >= 7) {
+        const uid = Array.from(frame.subarray(11, 16), byte => byte.toString(16).padStart(2, '0')).join('');
+        status.textContent = `Card UID: ${uid.toUpperCase()}`;
+      } else {
+        status.textContent = 'The reader returned an unsupported card response.';
+      }
+    } catch (error) {
+      if (device === reader) status.textContent = `Read failed: ${error.message}`;
+    } finally {
+      if (device === reader) {
+        readButton.disabled = false;
+        settingsButton.disabled = false;
+      }
+    }
+  });
+
+  settingsButton.addEventListener('click', async () => {
+    const device = reader;
+    if (!device) return;
+    readButton.disabled = true;
+    settingsButton.disabled = true;
+    status.textContent = 'Checking reader settings…';
+    try {
+      // The documented Sycreader 0x83 command reads settings over feature reports 1 and 3.
+      const request = new Uint8Array(255);
+      request.set([0x06, 0x00, 0xaa, 0x00, 0x01, 0x83, 0x82, 0xbb], 5);
+      await device.sendFeatureReport(1, request);
+      const report = await device.receiveFeatureReport(3);
+      if (device !== reader) return;
+      const frame = featurePayload(report, 3, 0xaa);
+      if (frame[7] === 0xaa && frame[9] === 10 && frame[21] === 0xbb) {
+        status.textContent = `Sycreader settings detected. Keyboard format: 0x${frame[12].toString(16)}. Enter suffix: ${frame[16] === 1 ? 'on' : 'off'}.`;
+      } else {
+        const header = Array.from(frame.subarray(0, 11), byte => byte.toString(16).padStart(2, '0')).join(' ');
+        status.textContent = `Settings response unrecognized (${report.byteLength} bytes, header: ${header}).`;
+      }
+    } catch (error) {
+      if (device === reader) status.textContent = `Settings check failed: ${error.message}`;
+    } finally {
+      if (device === reader) {
+        readButton.disabled = false;
+        settingsButton.disabled = false;
+      }
+    }
+  });
+
+  navigator.hid?.addEventListener('disconnect', ({device}) => {
+    if (device !== reader) return;
+    reader = undefined;
+    status.textContent = 'Reader disconnected.';
+    button.disabled = false;
+    readButton.disabled = true;
+    settingsButton.disabled = true;
+  });
+</script>
